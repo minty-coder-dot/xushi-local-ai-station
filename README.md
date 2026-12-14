@@ -1,5 +1,7 @@
 # 虚室 · 本地离线 AI 工作站
 
+> 发布到 GitHub 时，把本文件移到仓库根目录（其中的 LICENSE 等相对链接以根目录为准）。
+
 一台 Mac 上的完整离线 AI 系统：离线、零 API 费用、数据全在自己硬盘上。
 
 「虚室」取自「虚室生白」——它是容器，不绑定任何具体模型。三档模型随时切换，长期记忆跨会话，Agent 在沙箱里干活，还能离线生成 Word/PPT/Excel/PDF/图片等 23 种文件。
@@ -19,11 +21,6 @@
 - **文档工具箱**：23 个命令，离线生成 Word/PPT/Excel/PDF/图片/二维码，OCR、语音转写、网页转 MD、中文词频
 - **统一配置**：一个 `config.json` 管所有端口、模型、参数、路径
 - **图形面板**：自制 .app，六个按钮操作全部功能
-
-![虚室控制面板](docs/panel-preview.png)
-
-> 控制面板实拍：六个功能按钮、实时服务状态灯、会话清单。所有路径从脚本自身推算，文件夹搬到哪都能用。
-> 面板优先使用带正常 Tk 的 Python（Homebrew python-tk@3.12）；系统 Python 自带的 Tk 8.5 在 macOS 上会渲染空白。
 
 ---
 
@@ -57,7 +54,7 @@
 ### 1. 准备环境
 
 ```bash
-xcode-select --install            # 若未装命令行工具
+xcode-select --install          # 若未装命令行工具
 brew install ffmpeg tesseract python-tk@3.12   # 语音/OCR + 面板用的正常 Tk
 python3 --version                 # 需要 3.10+
 ```

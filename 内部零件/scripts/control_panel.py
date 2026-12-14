@@ -5,10 +5,12 @@ Buttons call the existing .command scripts (via `open`, same as double-click).
 Nothing in the main chain is modified. All paths are derived from __file__ so
 moving/renaming the folder never requires editing this file.
 
-Plain native tk widgets with the system (white) appearance. macOS's Tk 8.5
-Aqua theme ignores configured widget background colors and mis-renders themed
-ttk widgets, so we keep it simple: native buttons with black text and a raised
-border -- guaranteed visible. No third-party dependencies.
+Plain native tk widgets: native buttons with black text and a raised border,
+no ttk -- macOS Aqua ignores ttk background/theme overrides. Deliberately no
+LabelFrame/ScrolledText/fill="both": under the system's broken Tcl/Tk 8.5 those
+render blank; with a working Tk (Homebrew python-tk@3.12, Tk 8.6+/9.x) plain
+Frame + Label + fixed-height Listbox is reliable everywhere. The launcher
+picks a Python with working Tk. No third-party dependencies.
 """
 import socket
 import subprocess

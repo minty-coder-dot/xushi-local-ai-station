@@ -91,9 +91,10 @@
     · 会话名清单：窗口里直接显示，可点按钮用文本编辑器打开编辑
   关掉面板不影响正在跑的服务；停服务请按面板上的按钮。
   面板会自动找脚本，整个文件夹以后搬到哪、改名，它都不用改。
-  注意：面板固定用 macOS 系统 Python 启动——本机 Homebrew 的 python3
-  的 tkinter 是坏的（导入 _tkinter 报错）。别把启动脚本里的
-  /usr/bin/python3 改成别的，否则窗口弹不出来。
+  注意：面板会优先挑「带正常 Tk 的 Python」启动。macOS 系统 Python 自带
+  的 Tcl/Tk 8.5 有渲染 bug——窗口能弹，但状态灯、会话清单会显示成空白。
+  装了 `brew install python-tk@3.12` 后，面板会自动用它（Tk 8.6+/9.x），
+  所有控件正常显示。启动脚本里的挑选逻辑别删——没有它就会退回坏 Tk。
   .app 版本把面板脚本复制了一份在「虚室.app/Contents/Resources/」里
   （未签名 app 无权读桌面文件，只能读自己内部）。若以后改了面板代码，
   要把 内部零件/scripts/control_panel.py 重新复制进那个 Resources 文件夹。
