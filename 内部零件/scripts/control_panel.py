@@ -107,27 +107,28 @@ class Panel:
                   font=(FONT, 12), fg=FG, anchor="w", padx=10, pady=6,
                   relief="raised", bd=1, cursor="hand2").pack(fill="x", pady=3)
 
-        st_frame = tk.LabelFrame(root, text="  服务状态（每 2 秒刷新）  ",
-                                 font=(FONT, 10), fg=MUTED, padx=10, pady=8)
-        st_frame.pack(fill="x", padx=16, pady=(14, 4))
+        # Plain Frame + Label instead of LabelFrame: macOS Tk renders
+        # LabelFrame titles blank and stretches it into empty space.
+        tk.Label(root, text="服务状态（每 2 秒刷新）",
+                 font=(FONT, 10, "bold"), fg=MUTED).pack(anchor="w", padx=16, pady=(12, 2))
         self.lamps = {}
         for port, name in PORTS:
-            row = tk.Frame(st_frame)
-            row.pack(fill="x", pady=2)
-            dot = tk.Label(row, text="●", font=("Arial", 13), fg=GRAY, width=2)
+            row = tk.Frame(root)
+            row.pack(fill="x", padx=20, pady=1)
+            dot = tk.Label(row, text="●", fg=GRAY, width=2, anchor="w")
             dot.pack(side="left")
             tk.Label(row, text=f"{port}  {name}", font=(FONT, 11), fg=FG).pack(side="left")
             state = tk.Label(row, text="未运行", font=(FONT, 10), fg=MUTED)
             state.pack(side="right")
             self.lamps[port] = (dot, state)
 
-        lst_frame = tk.LabelFrame(root, text="  会话名清单（只读）  ",
-                                  font=(FONT, 10), fg=MUTED, padx=10, pady=8)
-        lst_frame.pack(fill="both", padx=16, pady=(14, 4))
-        self.list_box = scrolledtext.ScrolledText(
-            lst_frame, height=9, fg=FG, font=(FONT, 11), wrap="word")
-        self.list_box.pack(fill="both", padx=6, pady=6)
-        self.list_box.configure(state="disabled")
+        # Fixed-height Listbox instead of ScrolledText with fill="both":
+        # the latter expands with the window and leaves a blank giant field.
+        tk.Label(root, text="会话名清单（只读）",
+                 font=(FONT, 10, "bold"), fg=MUTED).pack(anchor="w", padx=16, pady=(12, 2))
+        self.list_box = tk.Listbox(root, height=6, fg=FG, font=(FONT, 11),
+                                   relief="sunken", bd=1)
+        self.list_box.pack(fill="x", padx=16, pady=2)
         self.load_list()
 
         edit_row = tk.Frame(root)
@@ -149,10 +150,9 @@ class Panel:
             text = LIST_FILE.read_text(encoding="utf-8")
         except OSError as e:
             text = f"（读取失败：{e}）"
-        self.list_box.configure(state="normal")
-        self.list_box.delete("1.0", "end")
-        self.list_box.insert("1.0", text)
-        self.list_box.configure(state="disabled")
+        self.list_box.delete(0, "end")
+        for line in text.splitlines():
+            self.list_box.insert("end", line)
 
     def open_list(self):
         if LIST_FILE.exists():
@@ -175,14 +175,15 @@ class Panel:
 def main():
     root = tk.Tk()
     Panel(root)
-    # Center on screen. Pass ONLY +x+y -- setting width/height here would clip
-    # widgets (the panel's real size comes from its contents, ~651x656).
+    # Center on screen. Set size AND position in ONE call -- a second geometry
+    # call with only +x+y resets the size on macOS Tk and stretches the layout
+    # into a mostly-empty window.
     root.update_idletasks()
-    w = root.winfo_reqwidth()
+    w = max(root.winfo_reqwidth(), 480)
     h = root.winfo_reqheight()
     x = (root.winfo_screenwidth() - w) // 2
     y = (root.winfo_screenheight() - h) // 2
-    root.geometry(f"+{x}+{y}")
+    root.geometry(f"{w}x{h}+{x}+{y}")
     root.mainloop()
 
 
