@@ -53,6 +53,12 @@
 
 假设你有一台 Apple Silicon Mac。**16GB 内存是最低下限**（跑 9B 档），内存越大可配置越大的模型；至少 30GB 空闲空间。
 
+### 0. 傻瓜式安装（推荐）
+
+**双击 `安装.command`**——它会自动装好 Homebrew 依赖、两个 Python 环境、llama.cpp 运行时，并打印模型下载命令。全程 10-20 分钟，不用手动敲。只有模型权重（5-19GB）需要你自己选档下载，脚本最后会给出可复制的命令。
+
+下面 1-6 步是**手动安装说明**（安装脚本失败时照着排查，或想搞清楚每一步在干嘛时看）。
+
 ### 1. 准备环境
 
 ```bash
@@ -109,7 +115,15 @@ hf download FlagOpen/FlagEmbedding bge-small-zh-v1.5-q8_0.gguf --local-dir . # �
 
 ### 4. 准备运行时
 
-下载 llama.cpp 的 Apple Silicon 预编译包，解压到 `内部零件/runtime/llama-b13002/`，确保 `llama-server` 可执行文件在里头。
+下载 llama.cpp 的 Apple Silicon 预编译包（资产名 `llama-b13002-bin-macos-arm64.tar.gz`），解压到 `内部零件/runtime/llama-b13002/`，确保 `llama-server` 可执行文件在里头：
+
+```bash
+cd 内部零件/runtime
+curl -fLO https://github.com/ggml-org/llama.cpp/releases/download/b13002/llama-b13002-bin-macos-arm64.tar.gz
+mkdir -p llama-b13002 && tar -xzf llama-b13002-bin-macos-arm64.tar.gz -C llama-b13002 --strip-components=1
+```
+
+（用 `安装.command` 的话这步已自动完成。）
 
 ### 5. 建 Python 环境
 

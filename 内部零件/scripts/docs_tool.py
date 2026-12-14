@@ -493,6 +493,10 @@ def main():
         a.src = str(check_path(a.src))
     if getattr(a, "out", None):
         a.out = str(check_path(a.out))
+    # zip / pdf-merge take a LIST of positional inputs (srcs), not src.
+    # Check each one too -- otherwise those two commands bypass the boundary.
+    if getattr(a, "srcs", None):
+        a.srcs = [str(check_path(s)) for s in a.srcs]
     print(a.func(a))
 
 

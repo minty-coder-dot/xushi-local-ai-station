@@ -269,8 +269,15 @@ def run(command: str) -> dict:
     if reason == "done":
         return {"out": DONE, "code": 0}
     try:
+        # Clear the environment even in narrow mode. Otherwise a stray
+        # DOCS_TOOL_UNLOCKED (or any key) inherited from the launching shell
+        # would defeat docs_tool.py's path boundary. Match agent_v2's policy.
+        keep = ("PATH", "SDKROOT", "CPATH", "LIBRARY_PATH", "LC_CTYPE",
+                "__CF_USER_TEXT_ENCODING")
+        clean = {k: os.environ[k] for k in keep if k in os.environ}
+        clean["HOME"] = str(WORKSPACE)
         p = subprocess.Popen(
-            command, shell=True, text=True, cwd=WORKSPACE,
+            command, shell=True, text=True, cwd=WORKSPACE, env=clean,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", errors="replace", start_new_session=True,
         )
