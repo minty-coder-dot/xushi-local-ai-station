@@ -22,7 +22,7 @@
 - **Agent**：原生工具调用，默认窄档、可选宽档，工作区沙箱 + 环境清空
 - **文档工具箱**：23 个命令，离线生成 Word/PPT/Excel/PDF/图片/二维码，OCR、语音转写、网页转 MD、中文词频
 - **统一配置**：一个 `config.json` 管所有端口、模型、参数、路径
-- **图形面板**：自制 .app，六个按钮操作全部功能
+- **图形面板**：`控制面板.command`，六个按钮操作全部功能
 
 ---
 
@@ -30,7 +30,7 @@
 
 ```
 虚室/
-├── 虚室.app / *.command     入口层（面板 + 启动/停止/Agent）
+├── *.command                入口层（面板 + 启动/停止/Agent）
 ├── 内部零件/
 │   ├── config.json          唯一配置源
 │   ├── scripts/             核心代码（12 个 py）
@@ -81,7 +81,21 @@ cd 虚室
 | Agent | `MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf` | 5.2G | XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B |
 | 向量 | `bge-small-zh-v1.5-q8_0.gguf` | 25M | FlagOpen/FlagEmbedding |
 
-用 huggingface-cli 或 hf-mirror 下载。**只需 9B 日常档的话，只下第一个 + 向量即可。**
+下载示例（用 `hf` 工具；国内直连 HF 常超时，可设 `HF_ENDPOINT=https://hf-mirror.com`）：
+
+```bash
+cd 内部零件/models
+hf download Qwen/Qwen3.5-GGUF Qwen3.5-9B-Q4_K_M.gguf --local-dir .        # 9B 日常
+hf download Qwen/Qwen3-GGUF Qwen3-14B-Q4_K_M.gguf --local-dir .           # 14B 强力
+hf download ldov/MiMo-V2.6-Distill-Qwen-9B-GGUF Q4_K_M.gguf --local-dir . # Agent
+hf download FlagOpen/FlagEmbedding bge-small-zh-v1.5-q8_0.gguf --local-dir . # 向量
+```
+
+> 仓库名以各模型发布页为准（HF / ModelScope 都可能变动）。国内慢的话用 ModelScope 的 `modelscope download` 或多段并发。`Qwen3-14B` 也可用 `modelscope download qwen/Qwen3-14B-GGUF Qwen3-14B-Q4_K_M.gguf --local_dir .`。
+>
+> 语音转写模型另需：`hf download Systran/faster-whisper-tiny --local-dir 内部零件/whisper-models/tiny`（约 72MB；`audio2txt` 命令用）。只用文档生成功能可以不下。
+>
+> **只需 9B 日常档的话，只下第一个 + 向量即可。**
 
 **内存决定你能跑哪个档**（统一配置里可换更大的模型，改文件名/alias 即可，脚本不用动）：
 
@@ -111,7 +125,7 @@ python3 -m venv 内部零件/venv-docs
 
 - 打开 `内部零件/config.json`，确认端口、模型文件名、路径符合你的情况
 - 双击 `启动.command`，按提示选模型档（回车=9B日常 / 14 / m）
-- 双击 `虚室.app` 或 `控制面板.command` 打开面板
+- 双击 `控制面板.command` 打开面板（仓库只含 .command 入口；作者自制的 `虚室.app` 不在仓库里，需自行打包或只用 .command）
 - 面板六个按钮：启动 / 停止 / 打开 Agent / 记忆整理 / 打开浏览器 / 查看 Agent 产物
 
 > 首次启动若提示权限不足，检查 .command 是否有执行权限：`chmod +x *.command`。
@@ -128,16 +142,19 @@ python3 -m venv 内部零件/venv-docs
 
 ---
 
-## 安全边界（务必读）
+## 安全边界（务必逐条读，宁可写得难听）
 
-**这套系统不联网、不给 Agent 联网权限**——这是最重要的安全属性。提示词注入攻击（网页里藏指令让 AI 外泄数据）在离线环境下不成立。
+**先纠正一个容易误解的说法**：本项目**不提供 OS 级网络隔离**。早期描述里的"不联网"指的是**提示词层的软约束 + 命令白名单禁止 curl/wget/nc**，不是内核层面的断网。
 
-但必须诚实说明：
+**下面每一条都是真实的边界，不要假设系统比它更安全：**
 
-1. **Agent 的沙箱是字符串级白名单，不是 OS 沙箱**。它拦命令怎么写（绝对路径、网络工具、危险语法），但不拦脚本内部代码。宽档下 `python3 -c` 写的任意代码能读当前账号可读的文件。
-2. **宽档做了环境清空**：看不到 API key、MCP token，HOME 重定向到工作区——缓解但未消除上面的缺口。
-3. **别用它处理不可信内容**（来路不明的网页/文档再让它执行）。
-4. **它适合自己用**，不建议直接分发给陌生人当"安全沙箱"产品。
+1. **沙箱是字符串级白名单，不是 OS 沙箱**。它只检查"命令怎么写"，不检查"脚本里写了什么"。Agent 可以写一个 `.py` 文件，内容用 `urllib`/`socket` 联网，再执行它——**"不联网"在窄档和宽档都不成立**。提示词里写"禁止联网"只是对模型的软约束，不是强制。
+2. **窄档能运行任意 `.py` 文件**，文件内容完全不检查。窄档禁止 `python3 -c`，但"先写文件再运行"是允许的，同样能联网、能读当前账号可读的任何文件。
+3. **宽档更宽松**：放开 `python3 -c`、`awk`、`xargs`、管道。`awk 'BEGIN{system("...")}'`、`xargs` 接危险参数都存在绕过面——guard 只查每段第一个 token 是否在白名单，不深入检查参数内部或 `awk` 代码。
+4. **宽档做了环境清空**（看不到 API key / MCP token，HOME 重定向到工作区）——这只是缓解，不是消除。上面的缺口依然在。
+5. **本地 HTTP 服务没有鉴权**。四个端口只绑 `127.0.0.1`，假设"本机 = 可信"。本机上的其他进程、恶意软件、浏览器扩展仍能访问这些端口并调用 Agent 接口。没有 token 校验，没有 CORS 防护。
+6. **文档工具有第二层防护但非绝对**：`docs_tool.py` 默认把 `--from`/`--out` 限制在 `agent_workspace/` 内（`resolve()` + 目录检查），但设了 `DOCS_TOOL_UNLOCKED=1` 就完全放开。这是防误操作的减速带，不是安全边界。
+7. **结论**：把这套系统当**个人离线工作站**用，不要当"安全沙箱"用，不要用它处理不可信的网页/文档/邮件再让它执行，不要放进任何敏感数据再多用户共享。它对自己用足够，对陌生人不够。
 
 详见 `说明文档/使用说明-从头读我.txt`。
 
@@ -166,7 +183,8 @@ python3 -m venv 内部零件/venv-docs
 - 仅 Apple Silicon macOS（llama.cpp 二进制平台相关）
 - Agent 12 步上限 / 16K 上下文；长任务要拆成小任务
 - tiny 语音模型有同音字误差；OCR 对清晰印刷体准、对手写模糊图差
-- 自制 .app 未签名，首次打开可能需在系统设置里放行
+- 仓库不含 `虚室.app`，只有 `.command` 入口；作者本机用的 .app 需自行打包
+- **工程化程度**：没有自动化测试 / CI，没有配置 schema 校验（误改 `config.json` 可能运行时才报错），历史以单次大提交为主。改代码前请自行备份，升级时留意回归
 - 还在快速迭代中，不适合当稳定产品分发
 
 ---

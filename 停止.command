@@ -2,6 +2,9 @@
 # 一键停止本部署的全部服务。端口来自 内部零件/config.json。
 D="${0:A:h}"
 X="$D/内部零件"
+for _p in /opt/homebrew/bin /usr/local/bin; do
+  [ -x "$_p/python3" ] && export PATH="$_p:$PATH"
+done
 CFG_DUMP="$X/scripts/.cfg-dump.stop.$$"
 python3 "$X/scripts/config_env.py" > "$CFG_DUMP" 2>/dev/null
 [ -s "$CFG_DUMP" ] && source "$CFG_DUMP"

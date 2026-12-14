@@ -11,14 +11,21 @@ away from quoting/escape problems and keeps commands short.
 Usage: python3 docs_tool.py <command> [options]
 Run with no args to see all commands.
 """
+import os
 import sys
 from pathlib import Path
 
-# Locate venv site-packages relative to this file (no absolute paths).
 HERE = Path(__file__).resolve().parent
-SITE = HERE.parent / "venv-docs" / "lib" / "python3.13" / "site-packages"
-if SITE.exists():
-    sys.path.insert(0, str(SITE))
+_VENV_PY = HERE.parent / "venv-docs" / "bin" / "python"
+
+# Re-exec under the venv's own interpreter. Injecting site-packages into the
+# SYSTEM python works for pure-Python libs but breaks C-extension libs (lxml,
+# PIL, numpy) compiled for a different Python version -- ImportError/segfault.
+# The venv python always matches its own site-packages, on any python3.x.
+if (_VENV_PY.is_file() and os.environ.get("_DOCS_TOOL_REEXEC") != "1"
+        and Path(sys.executable).resolve() != _VENV_PY.resolve()):
+    os.environ["_DOCS_TOOL_REEXEC"] = "1"  # guard against any re-exec loop
+    os.execv(str(_VENV_PY), [str(_VENV_PY), str(Path(__file__).resolve())] + sys.argv[1:])
 
 import argparse
 import csv
@@ -28,10 +35,34 @@ import zipfile
 from xml.sax.saxutils import escape
 
 
+# --- Path boundary (defense in depth) -------------------------------------
+# The Agent's safe room is 内部零件/agent_workspace. By default every --from /
+# --out path must resolve to somewhere inside it. This is NOT the primary
+# sandbox (that is the command guard in agent_v2/mini_agent) -- it is a second
+# layer so a tricked Agent cannot use this tool to read ~/.ssh or write /etc.
+# Set DOCS_TOOL_UNLOCKED=1 only for deliberate manual use outside the room.
+# This file runs from two places: scripts/ and agent_workspace/. Handle both.
+WORKSPACE = (HERE / "agent_workspace").resolve() if (HERE / "agent_workspace").is_dir() else HERE.resolve()
+UNLOCKED = os.environ.get("DOCS_TOOL_UNLOCKED") == "1"
+
+
+def check_path(p):
+    """Reject paths that escape the agent workspace unless explicitly unlocked."""
+    if not p or UNLOCKED:
+        return Path(p) if p else None
+    target = Path(p).resolve()
+    try:
+        target.relative_to(WORKSPACE)
+    except ValueError:
+        raise SystemExit(f"拒绝：路径超出工作区（{WORKSPACE}）。"
+                         f"如需在别处读写，请手动设 DOCS_TOOL_UNLOCKED=1。")
+    return target
+
+
 def read_text(path):
     if not path:
         return ""
-    return Path(path).read_text(encoding="utf-8")
+    return check_path(path).read_text(encoding="utf-8")
 
 
 def lines(text):
@@ -457,6 +488,11 @@ def main():
         print("通用格式：python3 docs_tool.py <命令> --from 输入.txt -o 输出文件")
         print("用 python3 docs_tool.py <命令> -h 看单个命令的参数")
         return
+    # Enforce the workspace boundary on every command before dispatch.
+    if getattr(a, "src", None):
+        a.src = str(check_path(a.src))
+    if getattr(a, "out", None):
+        a.out = str(check_path(a.out))
     print(a.func(a))
 
 

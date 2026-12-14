@@ -3,8 +3,11 @@
 D="${0:A:h}"
 X="$D/内部零件"
 mkdir -p "$X/agent_workspace"
-# Keep the document toolbox available in the agent's room (fresh clones have it empty).
-[ -f "$X/agent_workspace/docs_tool.py" ] || cp "$X/scripts/docs_tool.py" "$X/agent_workspace/docs_tool.py"
+# Always refresh the toolbox copy in the agent's room so fixes reach it.
+cp "$X/scripts/docs_tool.py" "$X/agent_workspace/docs_tool.py"
+for _p in /opt/homebrew/bin /usr/local/bin; do
+  [ -x "$_p/python3" ] && export PATH="$_p:$PATH"
+done
 cd "$D" || exit 1
 
 echo ""

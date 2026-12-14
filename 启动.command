@@ -3,6 +3,11 @@
 D="${0:A:h}"
 X="$D/内部零件"
 cd "$D" || exit 1
+# Finder-double-click does not inherit the shell PATH, so bare `python3` may
+# fall back to the system Python (too old / broken Tk). Prefer Homebrew python.
+for _p in /opt/homebrew/bin /usr/local/bin; do
+  [ -x "$_p/python3" ] && export PATH="$_p:$PATH"
+done
 # Load all tunables from 内部零件/config.json (single source of truth).
 # Use a temp file + source: direct command substitution has been unreliable
 # under some zsh execution paths (variables came back empty).
