@@ -1,0 +1,97 @@
+{
+  "_说明": "本地AI统一配置。改这里，所有脚本生效。文件路径都是相对项目根 虚室/ 的。",
+  "版本": {
+    "当前": "1.5.0",
+    "日期": "2026-12-14",
+    "含义": "语义化版本 MAJOR.MINOR.PATCH：主版本=架构级改动，次版本=新功能，补丁=修复",
+    "名称": "虚室"
+  },
+  "目录": {
+    "内部零件": "内部零件",
+    "模型": "内部零件/models",
+    "运行时": "内部零件/runtime/llama-b13002",
+    "记忆库": "内部零件/reme-workspace",
+    "日志": "内部零件/logs",
+    "Agent工作区": "内部零件/agent_workspace",
+    "回收站": "内部零件/回收站",
+    "会话清单": "会话名清单.txt"
+  },
+  "端口": {
+    "主模型": 8081,
+    "语义检索": 8090,
+    "记忆服务": 2333,
+    "带记忆入口": 8082
+  },
+  "主机": "127.0.0.1",
+  "模型": {
+    "当前模型": "9B日常",
+    "档案": {
+      "9B日常": {
+        "主模型文件": "Qwen3.5-9B-Q4_K_M.gguf",
+        "日常档alias": "qwen3.5-9b-q4",
+        "思考档alias": "qwen3.5-9b-thinking",
+        "Agent用alias": "qwen3.5-9b-q4"
+      },
+      "14B强力": {
+        "主模型文件": "Qwen3-14B-Q4_K_M.gguf",
+        "日常档alias": "qwen3-14b",
+        "思考档alias": "qwen3-14b-thinking",
+        "Agent用alias": "qwen3-14b"
+      },
+      "9B智能体": {
+        "主模型文件": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+        "日常档alias": "mimo-9b-agent",
+        "思考档alias": "mimo-9b-agent-thinking",
+        "Agent用alias": "mimo-9b-agent"
+      }
+    },
+    "向量模型文件": "bge-small-zh-v1.5-q8_0.gguf",
+    "向量alias": "bge-small-zh"
+  },
+  "推理": {
+    "上下文": 16384,
+    "GPU层数": 99,
+    "缓存RAM_MB": 1024,
+    "空闲休眠秒": 300,
+    "日常档": {
+      "temp": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 1.5,
+      "repeat_penalty": 1.0
+    },
+    "思考档": {
+      "temp": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 1.5,
+      "repeat_penalty": 1.0,
+      "n_predict": 2048
+    }
+  },
+  "记忆": {
+    "提示词预算": 8192,
+    "回复预留": 4096,
+    "记忆字符上限": 3000,
+    "记忆条数": 3,
+    "上游超时秒": 600
+  },
+  "Agent": {
+    "框架": "native-tools",
+    "框架说明": "native-tools=agent_v2.py原生工具调用(推荐,配MiMo); legacy=mini_agent.py文本代码块(旧版,配不支持工具调用的模型)",
+    "宽档": false,
+    "宽档说明": "false=窄档(默认,22命令无管道); true=宽档(放开管道/awk/python-c,仍禁联网/越界,环境清空)。也可命令行加 --wide 临时启用",
+    "步数上限": 12,
+    "单步超时秒": 30,
+    "输出字符上限": 2500,
+    "历史字符上限": 14000,
+    "停机暗号": "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+  },
+  "摘要": {
+    "默认天数": 7,
+    "默认文件数": 40,
+    "每批段数": 8
+  }
+}

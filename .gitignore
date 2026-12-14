@@ -1,0 +1,31 @@
+# 大文件 / 二进制（用户自行下载）
+内部零件/models/*.gguf
+内部零件/runtime/
+内部零件/venv-docs/
+内部零件/venv-reme/
+内部零件/whisper-models/
+
+# 个人数据 / 记忆库（不进公开仓库）
+内部零件/reme-workspace/
+内部零件/agent_workspace/*
+!内部零件/agent_workspace/.gitkeep
+内部零件/回收站/
+内部零件/历史备份/
+内部零件/杂项归档/
+会话名清单.txt
+
+# 运行产物
+内部零件/logs/
+# 个人会话模板（含旧路径），不进公开仓库
+内部零件/scripts/长期会话/
+内部零件/scripts/__pycache__/
+内部零件/scripts/.cfg-dump.*
+*.pyc
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# 应用包编译产物（.app 由脚本组装，仓库只留源码）
+# 如需随仓库分发 .app，移除下面这行
+虚室.app/

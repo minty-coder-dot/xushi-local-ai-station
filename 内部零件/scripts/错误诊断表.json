@@ -1,0 +1,86 @@
+{
+  "_说明": "错误归因查阅表。key=正则(匹配报错最后一行)，value=给模型的白话诊断。命令失败时 agent_v2 会查这张表。可以直接加规则，不需要改代码。",
+  "_规则说明": "match=报错特征(正则)；advice=给模型的诊断动作；改脚本=是否该动代码(false=别动脚本)",
+  "规则": [
+    {
+      "match": "IndexError: list index out of range",
+      "advice": "参数太少或索引越界：先检查命令行的参数个数是否给够了。如果只是参数漏传，补参数重新运行，不要改脚本。",
+      "改脚本": false
+    },
+    {
+      "match": "TypeError: .*missing \\d+ required positional argument",
+      "advice": "参数太少：补上缺失的参数重新运行，不要改脚本。",
+      "改脚本": false
+    },
+    {
+      "match": "ModuleNotFoundError: No module named '(\\w+)'",
+      "advice": "缺少模块：这个库没装。改用已装的方式，或调 docs_tool.py，不要反复重试同一个 import。",
+      "改脚本": true
+    },
+    {
+      "match": "FileNotFoundError|No such file or directory",
+      "advice": "文件不存在：先 ls 看目录里到底有什么文件名，用准确的名字重试。",
+      "改脚本": false
+    },
+    {
+      "match": "SyntaxError",
+      "advice": "代码语法确实错了：看报错指出的行号，改那一行。这次确实该改脚本。",
+      "改脚本": true
+    },
+    {
+      "match": "IsADirectoryError",
+      "advice": "目标是目录不是文件：换个文件名。",
+      "改脚本": false
+    },
+    {
+      "match": "PermissionError",
+      "advice": "权限不足：换一种文件操作方式，或换到工作区内操作。",
+      "改脚本": false
+    },
+    {
+      "match": "ZeroDivisionError",
+      "advice": "除以零：检查分母的计算逻辑。",
+      "改脚本": true
+    },
+    {
+      "match": "KeyError: ['\"]([^'\"]+)['\"]",
+      "advice": "字典缺少键：检查是不是文件名/字段名写错了，先 ls 或用 grep 确认真实名称。",
+      "改脚本": false
+    },
+    {
+      "match": "ValueError: invalid literal for int",
+      "advice": "数据类型不对：想把非数字的文字转成整数了。检查输入内容，或跳过非数字行。",
+      "改脚本": true
+    },
+    {
+      "match": "AttributeError: '(\\w+)' object has no attribute '(\\w+)'",
+      "advice": "对象类型不对：变量的实际类型和你以为的不一样。检查这一行的变量是怎么来的。",
+      "改脚本": true
+    },
+    {
+      "match": "UnicodeDecodeError",
+      "advice": "编码问题：文件不是 UTF-8。打开文件时加 encoding 参数，或换 errors='replace'。",
+      "改脚本": true
+    },
+    {
+      "match": "IndentationError",
+      "advice": "缩进错误：Python 靠缩进组织代码，检查对齐。这次确实该改脚本。",
+      "改脚本": true
+    },
+    {
+      "match": "NameError: name '(\\w+)' is not defined",
+      "advice": "变量未定义：检查拼写，或确认前面有没有赋值。",
+      "改脚本": true
+    },
+    {
+      "match": "IndexError: string index out of range",
+      "advice": "字符串下标越界：字符串比你想的短，先打印它的长度。",
+      "改脚本": true
+    },
+    {
+      "match": "BrokenPipeError|ConnectionResetError",
+      "advice": "管道/连接断了：本环境不支持网络操作，别用管道连外部程序。",
+      "改脚本": false
+    }
+  ]
+}
