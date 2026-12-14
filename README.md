@@ -57,12 +57,12 @@
 ### 1. 准备环境
 
 ```bash
-xcode-select --install          # 若未装命令行工具
-brew install ffmpeg tesseract   # 语音转码 + OCR（tesseract 中文包见下）
-python3 --version               # 需要 3.10+
+xcode-select --install            # 若未装命令行工具
+brew install ffmpeg tesseract python-tk@3.12   # 语音/OCR + 面板用的正常 Tk
+python3 --version                 # 需要 3.10+
 ```
 
-> 系统 Python 需能跑 tkinter（面板用）。本机 Homebrew 的 python3 tkinter 是坏的，面板固定用 `/usr/bin/python3`。
+> 面板用 tkinter，会优先挑带正常 Tk 的 Python。macOS 系统 Python 自带的 Tcl/Tk 8.5 有渲染 bug（控件显示为空白），务必装 `brew install python-tk@3.12`——面板启动脚本会自动找到它。没有 Homebrew 时退回系统 Python，但界面会空白。
 
 ### 2. 获取代码
 
