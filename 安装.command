@@ -3,6 +3,7 @@
 # 双击即装：Homebrew 依赖、两个 Python venv、llama.cpp 运行时。
 # 模型权重太大（5-19GB），最后打印下载命令让你自己选档。
 set -e
+set -o pipefail   # 管道中任一命令失败都要触发 set -e，别让 tail 吞掉错误
 D="${0:A:h}"
 X="$D/内部零件"
 cd "$D" || exit 1
@@ -36,6 +37,12 @@ echo "[1/5] 安装系统依赖（ffmpeg / tesseract / python-tk）..."
 if ! xcode-select -p >/dev/null 2>&1; then
   echo "安装 Xcode 命令行工具（可能弹系统窗口，按提示确认）..."
   xcode-select --install 2>/dev/null || true
+  echo "等命令行工具装好（装完按回车；取消的话建议重新运行本脚本）"
+  read -r _ 2>/dev/null || true
+  if ! xcode-select -p >/dev/null 2>&1; then
+    echo "❌ 命令行工具未就绪，brew 依赖可能装不上。请先装好再运行本脚本。"
+    exit 1
+  fi
 fi
 brew install ffmpeg tesseract python-tk@3.12 python@3.12 2>&1 | tail -5
 
@@ -50,13 +57,16 @@ echo "✅ 系统依赖就绪（Tk $("$PY" -c 'import tkinter;print(tkinter.TkVer
 # --- 2. Python venv ---
 echo ""
 echo "[2/5] 建 Python 环境（记忆 + 文档工具）..."
-if [ ! -x "$X/venv-reme/bin/python" ]; then
-  "$PY" -m venv "$X/venv-reme"
-fi
-if [ ! -x "$X/venv-docs/bin/python" ]; then
-  "$PY" -m venv "$X/venv-docs"
-fi
-echo "✅ venv 已建"
+# 不只查文件存在，还要能真的运行——Python 升级后 venv 符号链接会断
+for V in venv-reme venv-docs; do
+  VP="$X/$V/bin/python"
+  if [ ! -x "$VP" ] || ! "$VP" -c "import sys" >/dev/null 2>&1; then
+    echo "  重建 $V ..."
+    rm -rf "$X/$V"
+    "$PY" -m venv "$X/$V"
+  fi
+done
+echo "✅ venv 已就绪"
 
 # --- 3. 装 Python 依赖 ---
 echo ""
